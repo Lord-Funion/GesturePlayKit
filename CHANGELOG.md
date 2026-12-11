@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add `hand.palm_up` to detect open, upward-facing palms using 3-D landmarks, with an example and synthetic orientation tests.
+
 ## 1.3.0 — Built-in sound effects
 
 - Add nonblocking `play_sound(...)` for custom WAV files and optional Pygame for cross-platform playback, volume, and overlap.

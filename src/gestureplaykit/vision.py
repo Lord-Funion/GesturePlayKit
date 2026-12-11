@@ -152,6 +152,48 @@ class Hand:
         return all(self.finger_up(finger) for finger in ("index", "middle", "ring", "pinky"))
 
     @property
+    def palm_up(self) -> bool:
+        """Estimate an open hand with its palm facing toward the top of the frame.
+
+        Uses 3-D world landmarks and handedness, not 2-D finger projection.
+        Assumes an upright, approximately level camera; missing or degenerate
+        landmarks return False. This is an estimate, not a gravity measurement.
+        """
+        if self.handedness not in ("Left", "Right") or len(self.world_points) != 21:
+            return False
+        points = np.asarray(self.world_points, dtype=float)
+        if points.shape != (21, 3) or not np.isfinite(points).all():
+            return False
+
+        wrist = points[0]
+        index = points[5] - wrist
+        pinky = points[17] - wrist
+        normal = np.cross(index, pinky)
+        length = float(np.linalg.norm(normal))
+        scale = float(np.linalg.norm(index) * np.linalg.norm(pinky))
+        if scale <= 1e-12 or length <= scale * 1e-3:
+            return False
+
+        # MediaPipe Tasks labels describe the hand in the input image.
+        # A horizontal reflection flips both the cross-product direction
+        # (for its y component) and handedness, so the two cancel.
+        sign = 1.0 if self.handedness == "Right" else -1.0
+        if sign * normal[1] / length > -0.7:
+            return False
+
+        # Check the four non-thumb fingers in 3-D. A flat palm can look
+        # foreshortened in the 2-D image, so open_palm is not used here.
+        for base in (5, 9, 13, 17):
+            mcp, pip, dip, tip = points[base:base + 4]
+            if np.linalg.norm(tip - wrist) <= 1.08 * np.linalg.norm(pip - wrist):
+                return False
+            for a, b in ((pip - mcp, dip - pip), (dip - pip, tip - dip)):
+                product = float(np.linalg.norm(a) * np.linalg.norm(b))
+                if product <= 1e-12 or float(np.dot(a, b)) < 0.5 * product:
+                    return False
+        return True
+
+    @property
     def fist(self) -> bool:
         """Estimate a fist (the four non-thumb fingers are folded)."""
         return not any(self.finger_up(finger) for finger in ("index", "middle", "ring", "pinky"))

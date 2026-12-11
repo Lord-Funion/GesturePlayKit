@@ -13,7 +13,9 @@ with Camera() as camera, Vision(models_dir="models", faces=False) as vision:
             draw_hand(frame, hand, number_landmarks=False)
             if inside_rectangle(hand.palm_center, target):
                 show_text(frame, f"HAND {hand.id} IN BOX", at=(15, 65))
-            if hand.open_palm:
+            if hand.palm_up:
+                show_text(frame, "PALM UP!", at=(15, 100))
+            elif hand.open_palm:
                 show_text(frame, "OPEN PALM!", at=(15, 100))
         if not camera.show(frame, title="Hand and shape demo"):
             break
