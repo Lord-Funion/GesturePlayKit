@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 — Hand occlusion
+
+- Add `show_behind_hand()` for alpha-aware overlays behind an approximate palm and separate finger masks, with adjustable thickness.
+- Add synthetic rendering tests and usage documentation.
+
 ## 1.4.1 — More tolerant palm-up detection
 
 - Accept gently cupped palms and tolerate one curled finger; widen the default orientation threshold and average four palm knuckles.

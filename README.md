@@ -1,10 +1,10 @@
-# GesturePlayKit 1.4.1 🖐️👄🕺
+# GesturePlayKit 1.5.0 🖐️👄🕺
 
 **Make webcam games, interactive art, virtual props, motion controls, and experimental AR using simple Python functions.**
 
 GesturePlayKit wraps Google's MediaPipe Tasks: **21 hand landmarks**, **478 face landmarks**, **52 optional face-expression blendshapes**, and **33 optional body-pose landmarks**. You write your own rules, UI, achievements, art, and gameplay. Hand, mouth, eye, and body detections are approximations, **not guaranteed physical contact or medical measurements**.
 
-> **Release:** Source code for v1.4.1. A GitHub push does not automatically upload to PyPI; see [publishing instructions](PUBLISH_TO_PYPI.md).
+> **Release:** Source code for v1.5.0. A GitHub push does not automatically upload to PyPI; see [publishing instructions](PUBLISH_TO_PYPI.md).
 
 ## Getting started
 
@@ -63,6 +63,17 @@ with Camera() as camera, Vision(hands=False, faces=False, poses=True) as vision:
 - Sound-effect toolkit: `play_sound("chomp.wav")`, original built-in `pop`/`chomp`/`success`/`error` effects, and global mute/toggle controls. Windows WAV works with Python alone; optional Pygame enables cross-platform sound and volume.
 - Model downloader (`python -m gestureplaykit download-models`) and tested Python-first API.
 
+## Draw a picture behind a hand
+
+```python
+from gestureplaykit import show_behind_hand
+
+if vision.hand:
+    show_behind_hand(frame, candy_cane, vision.hand, size=(60, 180))
+```
+
+The function hides overlapping picture pixels behind an approximate palm and finger mask. Use `at=(x, y)` to position the sprite or `padding=1.2` for a thicker mask. It uses existing landmarks, not pixel-perfect segmentation or a depth camera.
+
 ## Hide all pictures with one command
 
 ```python
@@ -72,7 +83,7 @@ hide_all_pictures()  # Every future show_picture() call draws nothing.
 show_all_pictures()  # Display picture overlays again.
 ```
 
-`toggle_pictures()` flips the current setting; `pictures_visible()` returns `True` or `False`. This switch affects picture overlays drawn with `show_picture()` **only**. It does not blank the webcam, remove text or landmarks, or erase images already drawn on an existing frame. In a normal camera loop, the next fresh frame will be clear. See [example 10](examples/10_toggle_pictures.py).
+`toggle_pictures()` flips the current setting; `pictures_visible()` returns `True` or `False`. This switch affects picture overlays drawn with `show_picture()` and `show_behind_hand()` **only**. It does not blank the webcam, remove text or landmarks, or erase images already drawn on an existing frame. In a normal camera loop, the next fresh frame will be clear. See [example 10](examples/10_toggle_pictures.py).
 
 ## Sound effects (new in v1.3.0)
 

@@ -174,6 +174,7 @@ Popular blendshapes include `eyeBlinkLeft`, `eyeBlinkRight`, `jawOpen`, `mouthSm
 | `pictures_visible()` | Return whether picture overlays are currently visible (default `True`) |
 | `set_pictures_visible(True or False)` | Explicitly set picture visibility; `TypeError` for non-Boolean values |
 | `show_picture(frame, picture, at=(x,y), size=None, opacity=1.0)` | Centered image overlay, clipping at edges, alpha-aware, opacity 0..1 |
+| `show_behind_hand(frame, picture, hand, at=None, size=None, opacity=1.0, padding=1.0)` | Overlay behind an approximate palm and finger silhouette; defaults to palm center, skips missing hands |
 | `show_text(frame, text, at=(15,35), color=(255,255,255), scale=0.7, thickness=2)` | Draw text at pixel location |
 | `show_point(frame, at, color=(0,255,255), radius=7)` | Filled circular dot |
 | `show_line(frame, start, end, color=(255,255,255), thickness=2)` | Draw connecting line |
@@ -181,7 +182,9 @@ Popular blendshapes include `eyeBlinkLeft`, `eyeBlinkRight`, `jawOpen`, `mouthSm
 | `draw_hand(frame, hand, color=(0,255,255), number_landmarks=False, radius=4)` | Draw hand skeleton and optional numbers |
 | `draw_pose(...)` | Draw body pose skeleton (see above) |
 
-All rendering functions **modify `frame` in place** and return it for chaining. Picture visibility affects `show_picture` only: text, lines, and landmark drawing are unchanged. The setting is process-wide; toggling it cannot erase picture pixels already drawn into an existing frame, but newly captured frames have no previous overlays. Hidden `show_picture` calls skip loading path/URL images. `load_picture()` caches decoded images and returns a copy. Avoid downloading inside the frame loop. Remote image URL requests require internet, even if the tracking models were downloaded for offline operation.
+All rendering functions **modify `frame` in place** and return it for chaining. Picture visibility affects `show_picture` and `show_behind_hand` only: text, lines, and landmark drawing are unchanged. The setting is process-wide; toggling it cannot erase picture pixels already drawn into an existing frame, but newly captured frames have no previous overlays. Hidden `show_picture` calls skip loading path/URL images. `load_picture()` caches decoded images and returns a copy. Avoid downloading inside the frame loop. Remote image URL requests require internet, even if the tracking models were downloaded for offline operation.
+
+`show_behind_hand` estimates the hand outline from landmarks, not pixel-level segmentation or real depth. Adjust `padding` (default 1.0; allowed range greater than 0 through 3) to change mask thickness. Draw this before debug landmarks and UI. Only overlapping picture pixels are hidden; gaps between separated fingers can remain visible.
 
 ## Sound effects (new in v1.3.0)
 

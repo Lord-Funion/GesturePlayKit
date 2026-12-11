@@ -180,6 +180,72 @@ def show_picture(frame: np.ndarray, picture: np.ndarray | str | Path,
     return frame
 
 
+def show_behind_hand(frame: np.ndarray, picture: np.ndarray | str | Path,
+                     hand, at=None, size=None, opacity: float = 1.0, *,
+                     padding: float = 1.0) -> np.ndarray:
+    """Draw a picture behind an estimated hand silhouette, in place.
+
+    By default the picture is centered at hand.palm_center. Pass at=(x,y)
+    to reposition it. Padding scales the estimated palm and finger thickness;
+    values around 0.7 to 1.5 can help fit different hands and camera angles.
+    Missing hands and globally hidden pictures are skipped. Draw this before
+    drawing debug landmarks. This is a 2-D approximation, not segmentation
+    or depth-aware occlusion.
+    """
+    _image_ok(frame, "frame")
+    if frame.shape[2] != 3:
+        raise ValueError("frame must be a 3-channel BGR image")
+    if not isinstance(padding, (int, float)) or not math.isfinite(padding) or not 0 < padding <= 3:
+        raise ValueError("padding must be a positive number at most 3")
+    if not isinstance(opacity, (int, float)) or not math.isfinite(opacity) or not 0 <= opacity <= 1:
+        raise ValueError("opacity must be a number from 0 to 1")
+    if not _PICTURES_VISIBLE or hand is None or opacity == 0:
+        return frame
+
+    points = np.asarray(hand.points, dtype=np.int32)
+    if points.shape != (21, 2):
+        raise ValueError("show_behind_hand expects 21 hand landmark points")
+    if at is None:
+        at = hand.palm_center
+
+    # Palm width can shrink when viewed edge-on. The wrist-to-middle-knuckle
+    # distance supplies a second scale estimate in that case.
+    width = float(np.linalg.norm(points[5].astype(float) - points[17]))
+    length = float(np.linalg.norm(points[9].astype(float) - points[0]))
+    scale = max(width, 0.8 * length)
+    if scale < 1:
+        return show_picture(frame, picture, at=at, size=size, opacity=opacity)
+    scale = min(scale, float(max(frame.shape[:2])))
+
+    mask = np.zeros(frame.shape[:2], dtype=np.uint8)
+    hull = cv2.convexHull(points[[0, 1, 2, 5, 9, 13, 17]])
+    cv2.fillConvexPoly(mask, hull, 255)
+    radius = max(1, round(scale * 0.08 * padding))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * radius + 1, 2 * radius + 1))
+    mask = cv2.dilate(mask, kernel)
+
+    # Separate tapered finger strokes keep gaps between spread fingers open.
+    for base, ratios in ((1, (0.14, 0.12, 0.09)),
+                         (5, (0.12, 0.10, 0.08)),
+                         (9, (0.12, 0.10, 0.08)),
+                         (13, (0.11, 0.09, 0.07)),
+                         (17, (0.10, 0.08, 0.065))):
+        for offset, ratio in enumerate(ratios):
+            a = tuple(map(int, points[base + offset]))
+            b = tuple(map(int, points[base + offset + 1]))
+            r = max(1, round(scale * ratio * padding))
+            cv2.line(mask, a, b, 255, thickness=2 * r)
+            cv2.circle(mask, a, r, 255, -1)
+            cv2.circle(mask, b, r, 255, -1)
+
+    # Save only masked pixels, then reuse the normal alpha-aware renderer.
+    covered = mask != 0
+    original = frame[covered].copy()
+    show_picture(frame, picture, at=at, size=size, opacity=opacity)
+    frame[covered] = original
+    return frame
+
+
 def show_text(frame, text, at=(15, 35), color=(255, 255, 255),
               scale=0.7, thickness=2):
     """Draw text at a pixel position, in BGR color order."""

@@ -1,4 +1,8 @@
-# Upgrading to GesturePlayKit 1.4.1
+# Upgrading to GesturePlayKit 1.5.0
+
+Use `show_behind_hand(frame, picture, hand)` to render a picture behind the approximate hand silhouette. All existing picture functions remain compatible.
+
+## Changes introduced in 1.4.1
 
 Palm-up detection now accepts gently cupped hands and has configurable sensitivity via `hand.is_palm_up()`. Existing `hand.palm_up` calls continue to work.
 
