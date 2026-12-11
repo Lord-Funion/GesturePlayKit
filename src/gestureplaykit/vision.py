@@ -151,47 +151,68 @@ class Hand:
         """Estimate an open hand (the four non-thumb fingers are extended)."""
         return all(self.finger_up(finger) for finger in ("index", "middle", "ring", "pinky"))
 
-    @property
-    def palm_up(self) -> bool:
-        """Estimate an open hand with its palm facing toward the top of the frame.
-
-        Uses 3-D world landmarks and handedness, not 2-D finger projection.
-        Assumes an upright, approximately level camera; missing or degenerate
-        landmarks return False. This is an estimate, not a gravity measurement.
-        """
-        if self.handedness not in ("Left", "Right") or len(self.world_points) != 21:
-            return False
+    def _palm_world_array(self):
+        if len(self.world_points) != 21:
+            return None
         points = np.asarray(self.world_points, dtype=float)
         if points.shape != (21, 3) or not np.isfinite(points).all():
-            return False
+            return None
+        return points
 
-        wrist = points[0]
-        index = points[5] - wrist
-        pinky = points[17] - wrist
-        normal = np.cross(index, pinky)
+    @property
+    def palm_up_score(self) -> float | None:
+        """Signed upward alignment (-1 down, 0 sideways, +1 up).
+
+        None indicates missing handedness or unusable 3-D landmarks.
+        This is an orientation estimate, not a probability or gravity sensor.
+        """
+        points = self._palm_world_array()
+        if points is None or self.handedness not in ("Left", "Right"):
+            return None
+        # Average all four knuckles for the longitudinal palm axis.
+        forward = points[[5, 9, 13, 17]].mean(axis=0) - points[0]
+        across = points[17] - points[5]
+        normal = np.cross(forward, across)
         length = float(np.linalg.norm(normal))
-        scale = float(np.linalg.norm(index) * np.linalg.norm(pinky))
+        scale = float(np.linalg.norm(forward) * np.linalg.norm(across))
         if scale <= 1e-12 or length <= scale * 1e-3:
-            return False
-
-        # MediaPipe Tasks labels describe the hand in the input image.
-        # A horizontal reflection flips both the cross-product direction
-        # (for its y component) and handedness, so the two cancel.
+            return None
         sign = 1.0 if self.handedness == "Right" else -1.0
-        if sign * normal[1] / length > -0.7:
-            return False
+        return float(np.clip(-sign * normal[1] / length, -1.0, 1.0))
 
-        # Check the four non-thumb fingers in 3-D. A flat palm can look
-        # foreshortened in the 2-D image, so open_palm is not used here.
+    def is_palm_up(self, min_up: float = 0.4, min_extended: int = 3) -> bool:
+        """Estimate a relaxed open palm pointing upward; tune thresholds if needed.
+
+        min_up is the minimum upward alignment (0..1), not a probability.
+        min_extended is the minimum number of sufficiently open non-thumb
+        fingers (1..4). Missing world landmarks return False.
+        """
+        if not math.isfinite(min_up) or not 0 <= min_up <= 1:
+            raise ValueError("min_up must be between 0 and 1")
+        if not isinstance(min_extended, int) or isinstance(min_extended, bool) or not 1 <= min_extended <= 4:
+            raise ValueError("min_extended must be an integer from 1 to 4")
+        score = self.palm_up_score
+        if score is None or score < min_up:
+            return False
+        points = self._palm_world_array()
+        extended = 0
         for base in (5, 9, 13, 17):
-            mcp, pip, dip, tip = points[base:base + 4]
-            if np.linalg.norm(tip - wrist) <= 1.08 * np.linalg.norm(pip - wrist):
-                return False
-            for a, b in ((pip - mcp, dip - pip), (dip - pip, tip - dip)):
-                product = float(np.linalg.norm(a) * np.linalg.norm(b))
-                if product <= 1e-12 or float(np.dot(a, b)) < 0.5 * product:
-                    return False
-        return True
+            finger = points[base:base + 4]
+            segments = np.diff(finger, axis=0)
+            path = float(np.linalg.norm(segments, axis=1).sum())
+            reach = float(np.linalg.norm(finger[-1] - finger[0]))
+            # A gently bent finger still spans much of its full length.
+            # Also reject fingers curled back toward the wrist.
+            if (path > 1e-8 and reach >= 0.68 * path
+                    and np.linalg.norm(finger[-1] - points[0]) >=
+                    0.95 * np.linalg.norm(finger[1] - points[0])):
+                extended += 1
+        return extended >= min_extended
+
+    @property
+    def palm_up(self) -> bool:
+        """Estimate an open or gently cupped palm facing up with a level camera."""
+        return self.is_palm_up()
 
     @property
     def fist(self) -> bool:

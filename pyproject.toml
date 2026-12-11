@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gestureplaykit"
-version = "1.4.0"
+version = "1.4.1"
 description = "Friendly Python webcam, gesture tracking, face expressions, body pose, gestures, AR overlays, and sound effects"
 readme = "README.md"
 requires-python = ">=3.10"

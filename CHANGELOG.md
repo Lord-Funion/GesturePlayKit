@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 — More tolerant palm-up detection
+
+- Accept gently cupped palms and tolerate one curled finger; widen the default orientation threshold and average four palm knuckles.
+- Add `hand.palm_up_score` and configurable `hand.is_palm_up()` for troubleshooting.
+
 ## 1.4.0 — Palm-up gesture
 
 - Add `hand.palm_up` to detect open, upward-facing palms using 3-D landmarks, with an example and synthetic orientation tests.

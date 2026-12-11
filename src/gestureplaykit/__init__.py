@@ -17,7 +17,7 @@ from .models import download_models, model_paths, pose_model_path
 from .audio import (play_sound, play_effect, stop_sounds, mute_sounds, unmute_sounds,
                     toggle_sounds, sounds_enabled, set_sounds_enabled, available_effects)
 
-__version__ = "1.4.0"
+__version__ = "1.4.1"
 
 __all__ = [
     "Camera", "Vision", "Hand", "Face", "Pose", "draw_pose", "load_picture", "resize_picture",

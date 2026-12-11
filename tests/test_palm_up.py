@@ -27,7 +27,7 @@ def make_hand(side="Right", angle=0):
 
 @pytest.mark.parametrize("side", ["Right", "Left"])
 @pytest.mark.parametrize("angle, expected", [(0, True), (30, True),
-                                             (60, False), (90, False),
+                                             (60, True), (75, False), (90, False),
                                              (-90, False), (180, False)])
 def test_palm_up_orientation(side, angle, expected):
     assert make_hand(side, angle).palm_up is expected
@@ -39,12 +39,39 @@ def test_palm_up_does_not_require_2d_open_palm():
     assert hand.palm_up
 
 
-@pytest.mark.parametrize("base", [5, 9, 13, 17])
-def test_palm_up_rejects_curled_fingers(base):
+def test_palm_up_tolerates_one_curled_finger_but_rejects_fist():
     hand = make_hand()
     points = np.array(hand.world_points)
-    points[base + 3] = points[base + 1] + (0, .01, .01)
+    for base in (5, 9, 13, 17):
+        points[base + 3] = points[base + 1] + (0, .01, .01)
+        if base == 5:
+            relaxed = replace(hand, world_points=tuple(map(tuple, points)))
+            assert relaxed.palm_up
+            assert not relaxed.is_palm_up(min_extended=4)
     assert not replace(hand, world_points=tuple(map(tuple, points))).palm_up
+
+
+def test_palm_up_score_and_threshold():
+    assert make_hand().palm_up_score == pytest.approx(1.0)
+    assert make_hand(angle=180).palm_up_score == pytest.approx(-1.0)
+    assert make_hand(angle=90).palm_up_score == pytest.approx(0.0)
+    assert make_hand(angle=60).palm_up
+    assert not make_hand(angle=60).is_palm_up(min_up=0.7)
+    assert replace(make_hand(), world_points=()).palm_up_score is None
+    with pytest.raises(ValueError):
+        make_hand().is_palm_up(min_up=1.1)
+    with pytest.raises(ValueError):
+        make_hand().is_palm_up(min_extended=0)
+
+
+def test_gently_cupped_palm():
+    hand = make_hand()
+    points = np.array(hand.world_points)
+    for base in (5, 9, 13, 17):
+        points[base + 2, 1] -= .008
+        points[base + 3, 1] -= .015
+        points[base + 3, 2] += .006
+    assert replace(hand, world_points=tuple(map(tuple, points))).palm_up
 
 
 def test_palm_up_missing_or_invalid_landmarks():

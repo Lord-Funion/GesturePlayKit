@@ -1,10 +1,10 @@
-# GesturePlayKit 1.4.0 🖐️👄🕺
+# GesturePlayKit 1.4.1 🖐️👄🕺
 
 **Make webcam games, interactive art, virtual props, motion controls, and experimental AR using simple Python functions.**
 
 GesturePlayKit wraps Google's MediaPipe Tasks: **21 hand landmarks**, **478 face landmarks**, **52 optional face-expression blendshapes**, and **33 optional body-pose landmarks**. You write your own rules, UI, achievements, art, and gameplay. Hand, mouth, eye, and body detections are approximations, **not guaranteed physical contact or medical measurements**.
 
-> **Release:** Source code for v1.4.0. A GitHub push does not automatically upload to PyPI; see [publishing instructions](PUBLISH_TO_PYPI.md).
+> **Release:** Source code for v1.4.1. A GitHub push does not automatically upload to PyPI; see [publishing instructions](PUBLISH_TO_PYPI.md).
 
 ## Getting started
 

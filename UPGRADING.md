@@ -1,4 +1,8 @@
-# Upgrading to GesturePlayKit 1.4.0
+# Upgrading to GesturePlayKit 1.4.1
+
+Palm-up detection now accepts gently cupped hands and has configurable sensitivity via `hand.is_palm_up()`. Existing `hand.palm_up` calls continue to work.
+
+## Changes introduced in 1.4.0
 
 Version 1.4.0 adds `hand.palm_up`, a boolean estimate of an open upward-facing hand using 3-D landmarks. Existing gesture properties are unchanged. Use an upright, approximately level camera.
 

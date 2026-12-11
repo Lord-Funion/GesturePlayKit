@@ -88,13 +88,15 @@ Use inside `with Vision(...) as vision:`. By default tracks hands and face; full
 | `hand.fingers_up` | Dictionary of thumb/index/middle/ring/pinky booleans |
 | `hand.raised_finger_count` | Number of extended fingers (0..5) |
 | `hand.open_palm` | Approximate extended non-thumb fingers |
-| `hand.palm_up` | Estimate an open palm facing upward (3-D world landmarks and handedness; upright camera) |
+| `hand.palm_up` | Estimate an open or gently cupped palm facing upward (3-D landmarks; upright camera) |
+| `hand.palm_up_score` | Signed upward alignment from -1 (down) to +1 (up), or `None` if unavailable |
+| `hand.is_palm_up(min_up=0.4, min_extended=3)` | Palm-up check with adjustable orientation and finger extension thresholds |
 | `hand.fist` | Approximate folded non-thumb fingers |
 | `hand.peace_sign` | Approximate index+middle raised only |
 | `hand.pointing` | Approximate index raised without other non-thumb fingers |
 | `hand.bounding_box` | `(left,top,right,bottom)` enclosing landmark coordinates |
 
-`hand.palm_up` is a boolean: it requires four extended non-thumb fingers in 3-D and a palm within about 46 degrees of image-up. It returns `False` if 3-D landmarks or handedness are unavailable. Keep the camera upright and roughly level; the model cannot measure gravity, and occluded hands may be misclassified.
+`hand.palm_up` is a boolean: it requires at least three sufficiently open non-thumb fingers in 3-D and a palm within about 66 degrees of image-up. Gently cupped hands are allowed. Use `hand.palm_up_score` to debug orientation and `hand.is_palm_up()` to tune sensitivity. It returns `False` if 3-D landmarks or handedness are unavailable. Keep the camera upright and roughly level; the model cannot measure gravity, and occluded hands may be misclassified.
 
 Finger names: `thumb`, `index`, `middle`, `ring`, `pinky`. All shape and contact heuristics can fail if a hand is sideways or obscured.
 
