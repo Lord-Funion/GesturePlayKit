@@ -1,4 +1,8 @@
-# Upgrading to GesturePlayKit 1.3.0
+# Upgrading to GesturePlayKit 1.4.0
+
+Version 1.4.0 adds `hand.palm_up`, a boolean estimate of an open upward-facing hand using 3-D landmarks. Existing gesture properties are unchanged. Use an upright, approximately level camera.
+
+## Changes introduced in 1.3.0
 
 Version 1.3.0 adds optional sound effects; all v1.2.0 tracking, picture, camera,
 and geometry functions remain compatible. Use `play_effect("pop")` for a short

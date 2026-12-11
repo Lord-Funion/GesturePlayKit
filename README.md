@@ -1,10 +1,10 @@
-# GesturePlayKit 1.3.0 🖐️👄🕺
+# GesturePlayKit 1.4.0 🖐️👄🕺
 
 **Make webcam games, interactive art, virtual props, motion controls, and experimental AR using simple Python functions.**
 
 GesturePlayKit wraps Google's MediaPipe Tasks: **21 hand landmarks**, **478 face landmarks**, **52 optional face-expression blendshapes**, and **33 optional body-pose landmarks**. You write your own rules, UI, achievements, art, and gameplay. Hand, mouth, eye, and body detections are approximations, **not guaranteed physical contact or medical measurements**.
 
-> **Release:** Source code for v1.3.0. A GitHub push does not automatically upload to PyPI; see [publishing instructions](PUBLISH_TO_PYPI.md).
+> **Release:** Source code for v1.4.0. A GitHub push does not automatically upload to PyPI; see [publishing instructions](PUBLISH_TO_PYPI.md).
 
 ## Getting started
 
@@ -55,7 +55,7 @@ with Camera() as camera, Vision(hands=False, faces=False, poses=True) as vision:
 
 ## Features
 
-- Hand gestures: pinch hold/start/end/double, fingertip contact, open palm, fist, peace sign, pointing, finger count, palm position, estimated handedness, multiple-hand IDs, and approximate world coordinates.
+- Hand gestures: pinch hold/start/end/double, fingertip contact, open palm, palm-up orientation (`hand.palm_up`), fist, peace sign, pointing, finger count, palm position, estimated handedness, multiple-hand IDs, and approximate world coordinates.
 - Face: mouth open/close events and position, eye positions, mouth width/height, blink events, smile, wink, brow/jaw and 52 other optional expression scores, 478 landmarks, and optional transformation matrix.
 - Body: 33 pose landmarks, shoulders/hips centers, raised arms, elbow/knee angles, point visibility, and skeleton drawing.
 - Image/overlay: local or HTTP(S) PNG/JPG, alpha blending, opacity, resizing, cropping to frame, text, points, lines and rectangles. One-command picture visibility toggle (`hide_all_pictures()`, `show_all_pictures()`, `toggle_pictures()`).

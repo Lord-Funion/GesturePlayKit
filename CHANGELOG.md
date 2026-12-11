@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 — Palm-up gesture
 
 - Add `hand.palm_up` to detect open, upward-facing palms using 3-D landmarks, with an example and synthetic orientation tests.
 
